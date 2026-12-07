@@ -5,7 +5,7 @@ PrivyScan is a lightweight, local-first tool that detects sensitive information 
 ## Project status
 
 - [x] Phase 1: detection engine, risk scoring, CLI, tests and sample data
-- [ ] Phase 2: file scanning, redaction policies and reports
+- [x] Phase 2: batch file scanning, custom rules, redacted copies and privacy-safe reports
 - [ ] Phase 3: API, dashboard and deployment
 
 ## Phase 1 quick start
@@ -25,6 +25,18 @@ privyscan scan --file examples/sample_input.txt --redact --output report.json
 ```
 
 No external API, cloud upload, model download or paid service is required. Phase 1 scans input locally.
+
+## Phase 2 — File scanning and custom rules
+
+Scan a file or folder, optionally include subfolders, load custom regex rules, and write redacted copies without modifying the originals. Batch JSON reports exclude matched raw values. Files above the size limit, binary-looking files and unsupported extensions are skipped. See the [Phase 2 guide](docs/phase2-guide.md).
+
+Examples:
+
+```bash
+privyscan scan --file examples/sample_input.txt
+privyscan scan --directory ./data --recursive --output reports/scan.json
+privyscan scan --directory ./data --rules examples/custom-rules.json --redacted-dir ./redacted --output reports/scan.json
+```
 
 ## Detection coverage
 
