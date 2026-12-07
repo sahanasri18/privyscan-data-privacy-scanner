@@ -52,7 +52,7 @@ def scan_text(text: str) -> list[Finding]:
                     left -= 1
                 while right < len(text) and text[right] in "0123456789 -":
                     right += 1
-                if len(re.sub(r"\\D", "", text[left:right])) != 12:
+                if len(re.sub(r"\D", "", text[left:right])) != 12:
                     continue
             if rule_id == "PHONE":
                 if re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}", value):
