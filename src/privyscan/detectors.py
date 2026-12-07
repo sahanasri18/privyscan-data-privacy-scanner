@@ -17,15 +17,14 @@ class Finding:
     rule_id: str
 
 
-# Patterns are intentionally conservative and documented. They identify formats,
-# not whether a value is real, active, or belongs to a particular person.
+# Patterns identify formats, not whether a value is real or belongs to a person.
 RULES: tuple[tuple[str, str, str, float, re.Pattern[str]], ...] = (
     ("EMAIL", "Email address", "medium", 0.99,
      re.compile(r"(?<![\w.+-])[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")),
     ("PHONE", "Phone number", "medium", 0.78,
      re.compile(r"(?<!\w)(?:\+?\d{1,3}[ .-]?)?(?:\(?\d{3,5}\)?[ .-]?)\d{3,5}[ .-]?\d{3,5}(?!\w)")),
     ("AADHAAR_LIKE", "Aadhaar-like 12-digit number", "high", 0.88,
-     re.compile(r"(?<!\d)(?:\d[ -]?){11}\d(?!\d)")),
+     re.compile(r"(?<!\d)(?:\d[ -]?){11}\d(?![ -]?\d)")),
     ("CREDIT_CARD", "Payment-card-like number", "high", 0.90,
      re.compile(r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)")),
     ("IP_ADDRESS", "IPv4 address", "low", 0.99,
@@ -45,29 +44,17 @@ def scan_text(text: str) -> list[Finding]:
     findings: list[Finding] = []
     for rule_id, category, severity, confidence, pattern in RULES:
         for match in pattern.finditer(text):
-            # Password rule captures only the value, not the assignment label.
             start, end = match.span(1) if rule_id == "PASSWORD" and match.lastindex else match.span()
             value = text[start:end]
             if rule_id == "IP_ADDRESS":
-                octets = value.split(".")
-                if any(int(part) > 255 for part in octets):
+                if any(int(part) > 255 for part in value.split(".")):
                     continue
             if rule_id == "CREDIT_CARD":
                 digits = re.sub(r"\D", "", value)
                 if not 13 <= len(digits) <= 19 or not _luhn_valid(digits):
                     continue
-            findings.append(Finding(
-                category=category,
-                value=value,
-                start=start,
-                end=end,
-                severity=severity,
-                confidence=confidence,
-                rule_id=rule_id,
-            ))
+            findings.append(Finding(category, value, start, end, severity, confidence, rule_id))
 
-    # Overlapping candidates can occur (for example, a long digit string).
-    # Keep the higher-severity / higher-confidence finding for each overlap.
     severity_rank = {"critical": 4, "high": 3, "medium": 2, "low": 1}
     findings.sort(key=lambda item: (item.start, -severity_rank[item.severity], -item.confidence))
     selected: list[Finding] = []
