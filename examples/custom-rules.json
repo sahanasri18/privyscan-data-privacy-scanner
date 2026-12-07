@@ -1,0 +1,14 @@
+[
+  {
+    "id": "EMPLOYEE_ID",
+    "category": "Internal employee identifier",
+    "pattern": "\\bEMP-[0-9]{5}\\b",
+    "severity": "high"
+  },
+  {
+    "id": "PROJECT_CODE",
+    "category": "Confidential project code",
+    "pattern": "\\bPRJ-[A-Z]{3}-[0-9]{4}\\b",
+    "severity": "medium"
+  }
+]
