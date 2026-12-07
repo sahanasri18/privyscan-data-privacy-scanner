@@ -1,0 +1,35 @@
+{
+  "summary": {
+    "files_scanned": 3,
+    "files_skipped": 1,
+    "total_findings": 5,
+    "risk_score": 100,
+    "risk_level": "critical",
+    "severity_counts": {
+      "critical": 1,
+      "high": 2,
+      "medium": 2,
+      "low": 0
+    },
+    "categories": {
+      "Email address": 2,
+      "Internal employee identifier": 1,
+      "Password assignment": 1,
+      "Phone number": 1
+    }
+  },
+  "files": [
+    {
+      "file": "sample/contacts.txt",
+      "status": "scanned",
+      "finding_count": 2,
+      "risk_score": 30,
+      "findings": [
+        {"category": "Email address", "start": 15, "end": 34, "severity": "medium", "confidence": 0.99, "rule_id": "EMAIL"},
+        {"category": "Phone number", "start": 45, "end": 60, "severity": "medium", "confidence": 0.78, "rule_id": "PHONE"}
+      ],
+      "redacted_file": "redacted/contacts_abc12345.txt"
+    }
+  ],
+  "privacy_note": "Synthetic example only. Raw matched values are intentionally excluded from this report."
+}
