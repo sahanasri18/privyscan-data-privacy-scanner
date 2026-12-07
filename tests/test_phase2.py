@@ -11,7 +11,7 @@ def test_custom_rules_detect_configured_identifier(tmp_path):
     config.write_text(json.dumps([{
         "id": "EMPLOYEE_ID",
         "category": "Employee identifier",
-        "pattern": r"\\bEMP-[0-9]{5}\\b",
+        "pattern": r"\bEMP-[0-9]{5}\\b",
         "severity": "high",
     }]), encoding="utf-8")
     rules = load_custom_rules(config)
