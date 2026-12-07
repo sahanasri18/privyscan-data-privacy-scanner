@@ -46,8 +46,17 @@ def scan_text(text: str) -> list[Finding]:
         for match in pattern.finditer(text):
             start, end = match.span(1) if rule_id == "PASSWORD" and match.lastindex else match.span()
             value = text[start:end]
-            if rule_id == "PHONE" and re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}", value):
-                continue
+            if rule_id == "PHONE":
+                if re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}", value):
+                    continue
+                left, right = start, end
+                allowed = "0123456789 .-()+"
+                while left > 0 and text[left - 1] in allowed:
+                    left -= 1
+                while right < len(text) and text[right] in allowed:
+                    right += 1
+                if len(re.sub(r"\D", "", text[left:right])) > 15:
+                    continue
             if rule_id == "IP_ADDRESS":
                 if any(int(part) > 255 for part in value.split(".")):
                     continue
