@@ -1,0 +1,8 @@
+Employee contact: alex.morgan@example.com
+Phone: +1 415 555 0134
+Internal host: 192.168.1.10
+Credential example: password=demo-secret-123
+Payment test number: 4111 1111 1111 1111
+Aadhaar-like synthetic value: 1234 5678 9012
+
+All values in this file are synthetic test fixtures. Do not replace them with real personal data.
