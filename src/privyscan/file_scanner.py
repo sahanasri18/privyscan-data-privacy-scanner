@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
 
 from .custom_rules import apply_custom_rules
 from .detectors import Finding, scan_text
@@ -26,7 +27,7 @@ def discover_files(source: Path, recursive: bool = False, extensions: set[str] |
         raise FileNotFoundError(f"input path does not exist: {source}")
 
     return sorted(
-        (path for path in candidates if path.is_file() and path.suffix.lower() in allowed),
+        (path for path in candidates if not path.is_symlink() and path.is_file() and path.suffix.lower() in allowed),
         key=lambda path: str(path).lower(),
     )
 
@@ -67,7 +68,8 @@ def scan_files(
         findings = _remove_overlaps(findings)
         redacted_path = None
         if redacted_dir is not None:
-            destination = redacted_dir / path.name
+            suffix = hashlib.sha256(str(path.resolve()).encode("utf-8")).hexdigest()[:8]
+            destination = redacted_dir / f"{path.stem}_{suffix}{path.suffix}"
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_text(redact_text(content, findings), encoding="utf-8")
             redacted_path = str(destination)
