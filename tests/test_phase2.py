@@ -45,7 +45,9 @@ def test_directory_scan_redacts_and_does_not_expose_raw_values(tmp_path):
     report = scan_files(discover_files(source), redacted_dir=output)
     assert report["summary"]["files_scanned"] == 1
     assert "alex@example.com" not in json.dumps(report)
-    assert (output / "contacts.txt").read_text(encoding="utf-8") == "Contact [REDACTED]"
+    redacted_files = list(output.glob("contacts_*.txt"))
+    assert len(redacted_files) == 1
+    assert redacted_files[0].read_text(encoding="utf-8") == "Contact [REDACTED]"
 
 
 def test_directory_scan_skips_oversized_and_binary_files(tmp_path):
